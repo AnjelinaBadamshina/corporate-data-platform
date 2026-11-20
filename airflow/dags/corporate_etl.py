@@ -1,6 +1,8 @@
 import csv
 import os
 import psycopg
+import boto3
+from botocore.config import Config
 from airflow.sdk import dag, task
 from datetime import datetime
 
@@ -110,9 +112,34 @@ def corporate_etl():
 
         return output_file
 
+    @task
+    def upload_to_rustfs(file_path):
+        client = boto3.client(
+            "s3",
+            endpoint_url="http://rustfs:9000",
+            aws_access_key_id="rustfsadmin",
+            aws_secret_access_key="rustfssecret123",
+            region_name="us-east-1",
+            config=Config(s3={"addressing_style": "path"}),
+        )
+
+        bucket_name = "corporate-processed"
+        object_name = "reports/companies_by_city.csv"
+
+        client.upload_file(
+            file_path,
+            bucket_name,
+            object_name,
+            ExtraArgs={"ContentType": "text/csv"}
+        )
+
+        print(f"Загружено: {bucket_name}/{object_name}")
+        return f"{bucket_name}/{object_name}"
+
     extracted_data = extract_companies()
     transformed_data = transform_companies(extracted_data)
-    load_report(transformed_data)
+    saved_file = load_report(transformed_data)
+    upload_to_rustfs(saved_file)
 
 
 corporate_etl()

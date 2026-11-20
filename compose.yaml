@@ -64,9 +64,26 @@ services:
       - "8081:8080"
     command: >
       bash -c "
-      pip install --no-cache-dir 'psycopg[binary]' &&
+      pip install --no-cache-dir 'psycopg[binary]' 'boto3' &&
       airflow standalone
       "
 
+  rustfs:
+    image: rustfs/rustfs:latest
+    container_name: corporate-rustfs
+    environment:
+      RUSTFS_ACCESS_KEY: rustfsadmin
+      RUSTFS_SECRET_KEY: rustfssecret123
+      RUSTFS_ADDRESS: "0.0.0.0:9000"
+      RUSTFS_CONSOLE_ADDRESS: "0.0.0.0:9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - rustfs_data:/data
+    command: /data
+
 volumes:
   postgres_data:
+  rustfs_data:
