@@ -129,3 +129,14 @@ kubectl apply -f kubernetes/deployment.yaml
 ```
 kubectl get pods
 ```
+
+## Архитектура
+
+PostgreSQL → Apache Airflow → RustFS Data Lake → DuckDB → Аналитический отчет
+
+### DuckDB
+
+- Аналитический модуль корпоративной платформы.
+- Позволяет выполнять SQL-запросы к данным CSV и объектам Data Lake, рассчитывать
+  сводные показатели и формировать отчеты.
+"@ | Out-File -Encoding utf8 -Append README.md
